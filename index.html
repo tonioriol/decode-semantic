@@ -45,8 +45,8 @@
   .btn .k { font-family: var(--mono); font-size: 13px; opacity: .6; }
   .btn.sm { padding: 11px 16px; font-size: 15px; }
 
-  .top { position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 28px; background: rgba(22,22,21,var(--hdr, .7)); border-bottom: 1px solid var(--line); transition: background-color .25s, border-color .25s; }
-  .top.at-top { background-color: transparent; border-bottom-color: transparent; }
+  .top { position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 28px; background: rgba(22,22,21,var(--hdr, .7)); border-bottom: 1px solid var(--line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transition: background-color .25s, border-color .25s; }
+  .top.at-top { background-color: transparent; border-bottom-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
   .top nav { display: flex; gap: 8px; }
 
   /* hero */
@@ -58,7 +58,7 @@
 
   /* the search panel: query types itself, results land */
   .query { font-family: var(--mono); font-size: 14px; min-width: 0; overflow: hidden; }
-  .qin > span:last-child { white-space: nowrap; overflow: hidden; }
+  .qin > span:last-child { min-width: 0; overflow-wrap: anywhere; }
   .qbar { display: flex; justify-content: space-between; gap: 12px; padding: 9px 14px; background: var(--acc); color: var(--on-acc); font-weight: 600; font-size: 13px; letter-spacing: .02em; }
   .qbar i { font-style: normal; font-weight: 400; opacity: .6; }
   .qin { padding: 16px 16px 14px; font-size: 17px; border-bottom: 1px solid var(--line); min-height: 58px; display: flex; gap: 10px; align-items: center; }
@@ -187,7 +187,7 @@
   .wide-chart { margin-top: 40px; }
   .wide-chart svg { max-width: 720px; }
   footer a { text-decoration: underline; text-underline-offset: 3px; }
-  @media (max-width: 760px) { .code pre { padding: 46px 14px 14px; } .steps { grid-template-columns: minmax(0, 1fr); } .xlink { padding: 20px 16px; } }
+  @media (max-width: 760px) { .code pre { padding: 46px 14px 14px; white-space: pre-wrap; overflow-wrap: anywhere; } .steps { grid-template-columns: minmax(0, 1fr); } .xlink { padding: 20px 16px; } }
   .split { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 18px; margin-top: 40px; align-items: start; }
   .split .steps { grid-template-columns: minmax(0, 1fr); margin: 0; }
   @media (max-width: 900px) { .split { grid-template-columns: minmax(0, 1fr); } }
