@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Decode Semantic — memory and code search for coding agents</title>
-<meta name="description" content="Plugins for Claude Code, Codex, OpenCode and Cursor: notes your coding agent finds again by meaning, and local semantic code search.">
+<title>Decode Semantic — Semble, ported to Rust: code search for coding agents</title>
+<meta name="description" content="A Rust port of MinishLab Semble: local code search by meaning for Claude Code, Codex, OpenCode and Cursor. 8× less memory at rest, 2.3× faster first answer, better ranking.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <style>
@@ -100,6 +100,8 @@
   .stat.pending .n { color: var(--faint); }
   .parity { padding: 18px 28px; font-size: 16px; color: var(--dim); text-align: center; }
   .parity b { color: var(--ink); font-weight: 500; }
+  .hero .stats { margin-top: 36px; }
+  .hero .parity { text-shadow: 0 0 14px var(--bg), 0 0 4px var(--bg); }
 
   .wrap { max-width: 1240px; margin: 0 auto; padding: 0 28px; }
   section { padding: 120px 0 60px; }
@@ -238,37 +240,45 @@
 <div class="page">
   <header class="top">
     <a class="lockup" href="#"><svg><use href="#mark"/></svg><b>decode</b><span>semantic</span></a>
-    <nav><a class="btn sm hide-s" href="#search">Search</a><a class="btn sm hide-s" href="#memory">Memory</a><a class="btn sm hide-s" href="https://github.com/tonioriol/decode-plugins">GitHub ↗</a><a class="btn sm primary" href="#install">Install</a></nav>
+    <nav><a class="btn sm hide-s" href="#search">Benchmarks</a><a class="btn sm hide-s" href="#memory">Memory</a><a class="btn sm hide-s" href="https://github.com/tonioriol/decode-plugins">GitHub ↗</a><a class="btn sm primary" href="#install">Install</a></nav>
   </header>
 
   <div class="hero">
     <h1 class="smear" data-smear data-size="clamp(36px, 8.6vw, 128px)">Decode Semantic</h1>
-    <p class="lead"><b>Search by meaning for coding agents.</b> One local engine, two plugins. No API key; nothing leaves your machine.</p>
-    <div class="pair">
-      <a class="pcard glass" href="#search">
-        <p class="label">search</p>
-        <h2>Finds code by meaning</h2>
-        <p>Ask in plain words, get the file and line.</p>
-        <div class="mini"><div><b>3–4×</b><span>faster than Semble, on real data</span></div><div><b>0.872</b><span>NDCG@10, held-out; Semble 0.861</span></div></div>
-        <span class="more">How search works →</span>
-      </a>
-      <a class="pcard glass" href="#memory">
-        <p class="label">memory</p>
-        <h2>Remembers past work</h2>
-        <p>One note per topic in your repo, found again next session. Past sessions are searchable too.</p>
-        <div class="mini"><div><b>25/30</b><span>answers right, vs 17 from transcripts</span></div><div><b>2.5×</b><span>fewer tokens per answer</span></div></div>
-        <span class="more">How memory works →</span>
-      </a>
+    <p class="lead"><b><a href="https://github.com/MinishLab/semble">Semble</a>, ported to Rust.</b> Code search by meaning for coding agents. One binary: no Python, no GPU, no API key; nothing leaves your machine.</p>
+    <div class="stats glass">
+      <div class="stat"><div class="n">8<small>×</small></div><div class="w">less memory at rest</div><div class="d">839 → 105 MB</div></div>
+      <div class="stat"><div class="n">2.3<small>×</small></div><div class="w">faster first answer</div><div class="d">11.5 → 5.1 s, from cold</div></div>
+      <div class="stat"><div class="n">3.3<small>×</small></div><div class="w">faster searches</div><div class="d">4.7 → 1.4 ms</div></div>
+      <div class="stat"><div class="n">0.872</div><div class="w">ranking, NDCG@10</div><div class="d">Semble 0.861, held-out repos</div></div>
     </div>
+    <p class="parity">Against Python Semble 0.7.3 on a real 118 MB repository (6,968 files): same model, both run as MCP servers. <a href="#search"><b>All benchmarks ↓</b></a></p>
     <div class="ctas"><a class="btn primary" href="#install">Install <span class="k">→</span></a><a class="btn" href="https://github.com/tonioriol/decode-plugins">GitHub <span class="k">↗</span></a></div>
   </div>
 
   <main class="wrap">
 
     <section id="search">
-      <p class="label">01 / search</p>
-      <h2 class="smear" data-smear data-size="clamp(56px, 11vw, 150px)">Search</h2>
-      <p class="intro">The engine started as a Rust port of <a href="https://github.com/MinishLab/semble">Semble</a>, then improved. The semantic-search plugin gives the agent this search over your code; memory uses it to find notes.</p>
+      <p class="label">01 / the port</p>
+      <h2 class="smear" data-smear data-size="clamp(56px, 11vw, 150px)">Benchmarks</h2>
+      <p class="intro">A Rust port of <a href="https://github.com/MinishLab/semble">MinishLab Semble</a>, then tuned. Measured against Python Semble 0.7.3 on the author's own code, notes and past chats, and on Semble's own benchmark. Each chart names the engine version it comes from.</p>
+      <div class="charts">
+        <figure class="chart glass wide">
+          <h3>Speed and memory on real data</h3>
+          <p class="sub">How many times better than Python Semble 0.7.3, with the same model on the same machine. 50 real searches per corpus. Code: 6,968 files. Notes: 206 MB. Past chats: 14,562 sessions, 429 MB. Engine: build just before v0.1.2.</p>
+          <svg id="real" role="img" aria-label="Decode Semantic against Python Semble 0.7.3 on code, notes and past chats: idle memory 7.6 to 9.4 times less, cold index 2.3 to 2.5 times faster, warm search 3.3 to 4.0 times faster, peak memory 2.1 to 2.3 times less, index on disk 1.5 to 1.8 times smaller"></svg>
+          <div class="legend"><span><i style="background:var(--acc)"></i>Decode Semantic</span><span><i style="background:var(--semble)"></i>Python Semble 0.7.3 (1×)</span></div>
+        </figure>
+        <figure class="chart glass wide">
+          <h3>Code quality</h3>
+          <p class="sub">Semble's benchmark: 1,251 queries, 63 repositories, 19 languages, split into 42 repositories for tuning and 21 held back. NDCG@10, up is better.</p>
+          <svg id="qcode" style="max-width:620px" role="img" aria-label="NDCG@10 on Semble's benchmark: on 42 tuning repositories Semble 0.7.3 scores 0.8515 and Decode Semantic v0.1.5 scores 0.8633; on 21 held-out repositories Semble scores 0.8611 and Decode Semantic scores 0.8723"></svg>
+          <div class="legend"><span><i style="background:var(--acc)"></i>Decode Semantic v0.1.5, docs included</span><span><i style="background:var(--semble)"></i>Semble 0.7.3</span></div>
+        </figure>
+      </div>
+      <p class="small">Real-data runs: one Apple M4 Pro, shared with other work, 4 threads per engine; code and notes are the median of 3 runs, past chats 1 run. Both engines were run as MCP servers. <a href="https://github.com/tonioriol/decode-plugins/tree/main/bench/semantic#real-data-speed-and-memory">Method and caveats</a>.</p>
+      <div class="ctas"><a class="btn" href="https://github.com/tonioriol/decode-plugins/tree/main/bench/semantic">Run the benchmark <span class="k">↗</span></a></div>
+      <p class="intro"><b>How it works.</b> The semantic-search plugin gives your agent a <b>project_search</b> tool over the repository.</p>
       <div class="split">
         <ol class="steps">
           <li class="glass"><h3>Index</h3><p>Splits code along its syntax and embeds each chunk with a small model on your CPU. Edits are picked up on the next search.</p></li>
@@ -282,41 +292,12 @@
           <div class="qfoot"><span id="qstat">on the decode-plugins repository</span><span id="qms"></span></div>
         </div>
       </div>
-      <p class="intro">Measured against Python Semble 0.7.3 on the author's own code, notes and past chats, and on Semble's own benchmark. Each chart names the engine version it comes from.</p>
-      <div class="charts">
-        <figure class="chart glass wide">
-          <h3>Speed and memory on real data</h3>
-          <p class="sub">How many times better than Python Semble 0.7.3, with the same model on the same machine. 50 real searches per corpus. Code: 6,968 files. Notes: 206 MB. Past chats: 14,562 sessions, 429 MB. Engine: build just before v0.1.2.</p>
-          <svg id="real" role="img" aria-label="Decode Semantic against Python Semble 0.7.3 on code, notes and past chats: warm search 3.3 to 4.0 times faster, cold index 2.3 to 2.5 times faster, peak memory 2.1 to 2.3 times less, idle memory 7.6 to 9.4 times less, index on disk 1.5 to 1.8 times smaller"></svg>
-          <div class="legend"><span><i style="background:var(--acc)"></i>Decode Semantic</span><span><i style="background:var(--semble)"></i>Python Semble 0.7.3 (1×)</span></div>
-        </figure>
-        <figure class="chart glass">
-          <h3>Code quality</h3>
-          <p class="sub">Semble's benchmark: 1,251 queries, 63 repositories, 19 languages, split into 42 repositories for tuning and 21 held back. NDCG@10, up is better.</p>
-          <svg id="qcode" role="img" aria-label="NDCG@10 on Semble's benchmark: on 42 tuning repositories Semble 0.7.3 scores 0.8515 and Decode Semantic v0.1.5 scores 0.8633; on 21 held-out repositories Semble scores 0.8611 and Decode Semantic scores 0.8723"></svg>
-          <div class="legend"><span><i style="background:var(--acc)"></i>Decode Semantic v0.1.5, docs included</span><span><i style="background:var(--semble)"></i>Semble 0.7.3</span></div>
-        </figure>
-        <figure class="chart glass">
-          <h3>Notes quality</h3>
-          <p class="sub">Questions about our own notes: 117 for tuning, 83 held back. NDCG@10, up is better.</p>
-          <svg id="qnotes" role="img" aria-label="NDCG@10 on questions about notes: tuning set 0.68 on v0.1.2 and 0.80 on v0.1.3; blind holdout 0.78 on v0.1.2 and 0.86 on v0.1.3"></svg>
-          <div class="legend"><span><i style="background:var(--faint)"></i>Decode Semantic v0.1.2</span><span><i style="background:var(--acc)"></i>v0.1.3</span></div>
-        </figure>
-        <figure class="chart glass wide">
-          <h3>Answer found within a token budget</h3>
-          <p class="sub">Share of queries whose answer has been read, by tokens read. Semble's benchmark, rerun on 2026-11-19 with Decode Semantic v0.1.0 (code only); not rerun since.</p>
-          <svg id="recall" role="img" aria-label="Recall against tokens read"></svg>
-          <div class="legend"><span><i style="background:var(--acc)"></i>Decode Semantic v0.1.0</span><span><i class="band" style="background:var(--semble)"></i>Semble 0.7.3 (band under the line)</span><span><i style="background:var(--faint)"></i>grep, then read</span></div>
-        </figure>
-      </div>
-      <p class="small">Real-data runs: one Apple M4 Pro, shared with other work, 4 threads per engine; code and notes are the median of 3 runs, past chats 1 run. Both engines were run as MCP servers. <a href="https://github.com/tonioriol/decode-plugins/tree/main/bench/semantic#real-data-speed-and-memory">Method and caveats</a>.</p>
-      <div class="ctas"><a class="btn" href="https://github.com/tonioriol/decode-plugins/tree/main/bench/semantic">Run the benchmark <span class="k">↗</span></a></div>
     </section>
 
     <section id="memory">
-      <p class="label">02 / memory</p>
+      <p class="label">02 / also on this engine</p>
       <h2 class="smear" data-smear data-size="clamp(56px, 11vw, 150px)">Memory</h2>
-      <p class="intro">Built on search. A skill tells the agent how to keep notes; hooks make sure it does. Each note is plain Markdown, committed with git:</p>
+      <p class="intro">An optional second plugin on the same engine. The agent keeps one Markdown note per topic in your repo, committed with git, and finds it again by meaning next session; it can also search your past sessions with it.</p>
       <div class="notewrap">
         <div class="query glass notecard" aria-label="Example note">
         <div class="qbar"><span>memory/20261113-search-engine/context.md</span><span><i>one per topic</i></span></div>
@@ -334,11 +315,6 @@ status: active
         <div class="qfoot"><span>plain Markdown, committed with git</span><span></span></div>
         </div>
       </div>
-      <figure class="tron glass">
-        <svg id="tron" role="img" aria-label="Memory loop: session starts, agent works, stop hook, note committed, back to the next session; before compaction the note is saved first"></svg>
-        <p class="small tnote">Tokens at about 4 characters per token, measured on our own notes.</p>
-      </figure>
-      <p class="intro"><b>Past sessions, too.</b> On Claude Code and Codex the plugin also indexes your earlier sessions with the agent, only what you and it wrote, and gives the agent a <b>search_chats</b> tool. When no note has the answer, it finds what was said before. On by default, local, refreshed every 30 seconds.</p>
       <figure class="chart glass wide-chart">
         <h3>Answering questions about past work</h3>
         <p class="sub">30 real questions, one fresh agent per question and source, graded blind. Median input tokens and answers fully right.</p>
@@ -351,17 +327,16 @@ status: active
       <p class="label">03 / install</p>
       <h2 class="smear" data-smear data-size="clamp(56px, 11vw, 150px)">Install</h2>
       <div class="grid">
-        <div class="card glass"><h3>Claude Code <i>plugin</i></h3><p>Memory brings code search with it.</p>
+        <div class="card glass"><h3>Claude Code <i>plugin</i></h3><p>Code search. Add memory@decode-plugins for notes.</p>
           <div class="code"><pre><span class="c"># once</span>
 /plugin marketplace add tonioriol/decode-plugins
-/plugin install memory@decode-plugins</pre><button class="btn sm copy">Copy</button></div></div>
-        <div class="card glass"><h3>Codex <i>plugin</i></h3><p>Install both by name.</p>
+/plugin install semantic-search@decode-plugins</pre><button class="btn sm copy">Copy</button></div></div>
+        <div class="card glass"><h3>Codex <i>plugin</i></h3><p>Code search. Add memory@decode-plugins for notes.</p>
           <div class="code"><pre>codex plugin marketplace add \
   tonioriol/decode-plugins
-codex plugin add semantic-search@decode-plugins
-codex plugin add memory@decode-plugins</pre><button class="btn sm copy">Copy</button></div></div>
+codex plugin add semantic-search@decode-plugins</pre><button class="btn sm copy">Copy</button></div></div>
       </div>
-      <p class="req">Search only: install semantic-search@decode-plugins. OpenCode and Cursor: see the README. macOS or Linux (Windows through WSL); needs Bash, curl and Python 3, and Git, jq and ripgrep for the hooks.</p>
+      <p class="req">OpenCode and Cursor: see the README. macOS or Linux (Windows through WSL); needs Bash, curl and Python 3, and Git, jq and ripgrep for the hooks.</p>
     </section>
     <footer><span>MIT · built on minishlab/semble</span><a href="https://github.com/tonioriol/decode-plugins">github.com/tonioriol/decode-plugins</a></footer>
   </main>
@@ -888,10 +863,10 @@ const M = { l: 40, r: 16, t: 26, b: 36 }
 if (document.getElementById("real")) { // Python Semble 0.7.3 vs Decode Semantic on real data, bars = how many times better; ratios from unrounded medians
   const corpora = ["Code", "Notes", "Past chats"]
   const metrics = [
-    ["Warm search, median", [["4.70 → 1.43 ms", 3.3], ["2.24 → 0.67 ms", 3.3], ["10.44 → 2.61 ms", 4.0]]],
-    ["Cold index and first answer", [["11.5 → 5.1 s", 2.3], ["6.1 → 2.6 s", 2.3], ["141.8 → 56.1 s", 2.5]]],
-    ["Peak memory", [["1,033 → 462 MB", 2.2], ["723 → 313 MB", 2.3], ["9,810 → 4,747 MB", 2.1]]],
     ["Idle memory after 150 searches", [["839 → 105 MB", 8.0], ["616 → 82 MB", 7.6], ["5,185 → 550 MB", 9.4]]],
+    ["Cold index and first answer", [["11.5 → 5.1 s", 2.3], ["6.1 → 2.6 s", 2.3], ["141.8 → 56.1 s", 2.5]]],
+    ["Warm search, median", [["4.70 → 1.43 ms", 3.3], ["2.24 → 0.67 ms", 3.3], ["10.44 → 2.61 ms", 4.0]]],
+    ["Peak memory", [["1,033 → 462 MB", 2.2], ["723 → 313 MB", 2.3], ["9,810 → 4,747 MB", 2.1]]],
     ["Index on disk", [["153 → 84 MB", 1.8], ["75 → 46 MB", 1.6], ["1,467 → 971 MB", 1.5]]],
   ]
   const narrow = innerWidth < 600, W = narrow ? 330 : 700, L = 84, top = 26, unit = (W - L - (narrow ? 160 : 190)) / 10
