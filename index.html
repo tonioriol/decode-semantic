@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Decode Semantic — Semble, ported to Rust: code search for coding agents</title>
-<meta name="description" content="A Rust port of MinishLab Semble: local code search by meaning for Claude Code, Codex, OpenCode and Cursor. 8× less memory at rest, 2.3× faster first answer, better ranking.">
+<title>Decode Semantic — find code by asking a question</title>
+<meta name="description" content="Ask your coding assistant where something happens. Decode Semantic searches your project on your computer and points to the relevant lines. Based on MinishLab’s Semble, rewritten in Rust.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <style>
@@ -240,105 +240,97 @@
 <div class="page">
   <header class="top">
     <a class="lockup" href="#"><svg><use href="#mark"/></svg><b>decode</b><span>semantic</span></a>
-    <nav><a class="btn sm hide-s" href="#search">Benchmarks</a><a class="btn sm hide-s" href="#memory">Memory</a><a class="btn sm hide-s" href="https://github.com/tonioriol/decode-plugins">GitHub ↗</a><a class="btn sm primary" href="#install">Install</a></nav>
+    <nav><a class="btn sm hide-s" href="#search">Benchmarks</a><a class="btn sm hide-s" href="#memory">Memory entries</a><a class="btn sm hide-s" href="https://github.com/tonioriol/decode-plugins">GitHub ↗</a><a class="btn sm primary" href="#install">Install</a></nav>
   </header>
 
   <div class="hero">
     <h1 class="smear" data-smear data-size="clamp(36px, 8.6vw, 128px)">Decode Semantic</h1>
-    <p class="lead"><b><a href="https://github.com/MinishLab/semble">Semble</a>, ported to Rust.</b> Code search by meaning for coding agents. One binary: no Python, no GPU, no API key; nothing leaves your machine.</p>
+    <p class="lead"><b>Find the code, even if you don’t know its name.</b> Ask your coding assistant “Which files does search skip?” and it can point to the lines that decide. The search runs on your computer. It’s based on <a href="https://github.com/MinishLab/semble"><u>Semble</u></a>, a Python search engine rewritten in Rust.</p>
     <div class="stats glass">
-      <div class="stat"><div class="n">8<small>×</small></div><div class="w">less memory at rest</div><div class="d">839 → 105 MB</div></div>
-      <div class="stat"><div class="n">2.3<small>×</small></div><div class="w">faster first answer</div><div class="d">11.5 → 5.1 s, from cold</div></div>
-      <div class="stat"><div class="n">3.3<small>×</small></div><div class="w">faster searches</div><div class="d">4.7 → 1.4 ms</div></div>
-      <div class="stat"><div class="n">0.872</div><div class="w">ranking, NDCG@10</div><div class="d">Semble 0.861, held-out repos</div></div>
+      <div class="stat"><div class="n">8<small>×</small></div><div class="w">less memory between searches</div><div class="d">839 → 105 MB</div></div>
+      <div class="stat"><div class="n">2.3<small>×</small></div><div class="w">faster first answer</div><div class="d">11.5 → 5.1 s, starting empty</div></div>
+      <div class="stat"><div class="n">3.3<small>×</small></div><div class="w">faster repeat searches</div><div class="d">4.7 → 1.4 ms</div></div>
+      <div class="stat"><div class="n">84<small> MB</small></div><div class="w">search index on disk</div><div class="d">down from 153 MB</div></div>
     </div>
-    <p class="parity">Against Python Semble 0.7.3 on a real 118 MB repository (6,968 files): same model, both run as MCP servers. <a href="#search"><b>All benchmarks ↓</b></a></p>
+    <p class="parity">Python Semble 0.7.3 → Rust on the same 6,968 code files (118 MB), using the same search model. <a href="#search"><b>All benchmarks ↓</b></a></p>
     <div class="ctas"><a class="btn primary" href="#install">Install <span class="k">→</span></a><a class="btn" href="https://github.com/tonioriol/decode-plugins">GitHub <span class="k">↗</span></a></div>
   </div>
 
   <main class="wrap">
 
     <section id="search">
-      <p class="label">01 / the port</p>
+      <p class="label">01 / code search</p>
       <h2 class="smear" data-smear data-size="clamp(56px, 11vw, 150px)">Benchmarks</h2>
-      <p class="intro">A Rust port of <a href="https://github.com/MinishLab/semble">MinishLab Semble</a>, then tuned. Measured against Python Semble 0.7.3 on the author's own code, notes and past chats, and on Semble's own benchmark. Each chart names the engine version it comes from.</p>
+      <p class="intro">How much memory does search use while you work? How long until you get an answer? We tested both versions on three kinds of text: code, memory entries (records of past work) and saved conversations.</p>
       <div class="charts">
         <figure class="chart glass wide">
-          <h3>Speed and memory on real data</h3>
-          <p class="sub">How many times better than Python Semble 0.7.3, with the same model on the same machine. 50 real searches per corpus. Code: 6,968 files. Notes: 206 MB. Past chats: 14,562 sessions, 429 MB. Engine: build just before v0.1.2.</p>
-          <svg id="real" role="img" aria-label="Decode Semantic against Python Semble 0.7.3 on code, notes and past chats: idle memory 7.6 to 9.4 times less, cold index 2.3 to 2.5 times faster, warm search 3.3 to 4.0 times faster, peak memory 2.1 to 2.3 times less, index on disk 1.5 to 1.8 times smaller"></svg>
+          <h3>What changes when you switch to Rust?</h3>
+          <p class="sub">Read each pair from Python Semble 0.7.3 to Rust. After 150 searches over 14,562 saved chats (429 MB), memory fell from 5,185 MB to 550 MB. We also tested 118 MB of code and 206 MB of memory entries. Longer bars mean a larger reduction.</p>
+          <svg id="real" role="img" aria-label="Decode Semantic against Python Semble 0.7.3 on code, memory entries and past chats: idle memory 7.6 to 9.4 times less, cold index 2.3 to 2.5 times faster, warm search 3.3 to 4.0 times faster, peak memory 2.1 to 2.3 times less, index on disk 1.5 to 1.8 times smaller"></svg>
           <div class="legend"><span><i style="background:var(--acc)"></i>Decode Semantic</span><span><i style="background:var(--semble)"></i>Python Semble 0.7.3 (1×)</span></div>
         </figure>
         <figure class="chart glass wide">
-          <h3>Code quality</h3>
-          <p class="sub">Semble's benchmark: 1,251 queries, 63 repositories, 19 languages, split into 42 repositories for tuning and 21 held back. NDCG@10, up is better.</p>
-          <svg id="qcode" style="max-width:620px" role="img" aria-label="NDCG@10 on Semble's benchmark: on 42 tuning repositories Semble 0.7.3 scores 0.8515 and Decode Semantic v0.1.5 scores 0.8633; on 21 held-out repositories Semble scores 0.8611 and Decode Semantic scores 0.8723"></svg>
-          <div class="legend"><span><i style="background:var(--acc)"></i>Decode Semantic v0.1.5, docs included</span><span><i style="background:var(--semble)"></i>Semble 0.7.3</span></div>
+          <h3>Do the right files come up first?</h3>
+          <p class="sub">Semble’s test asks 1,251 questions about 63 projects in 19 languages. The score rewards putting relevant results near the top of the first ten (NDCG@10; 1 is best). We adjusted the search using 42 projects, then tested it on 21 it hadn’t been tuned on.</p>
+          <svg id="qcode" style="max-width:620px" role="img" aria-label="NDCG@10 on Semble's benchmark: on 42 projects used for tuning Semble 0.7.3 scores 0.8515 and Decode Semantic v0.1.5 scores 0.8633; on 21 projects not used for tuning Semble scores 0.8611 and Decode Semantic scores 0.8723"></svg>
+          <div class="legend"><span><i style="background:var(--acc)"></i>Rust v0.1.5, including project documentation</span><span><i style="background:var(--semble)"></i>Semble 0.7.3</span></div>
         </figure>
       </div>
-      <p class="small">Real-data runs: one Apple M4 Pro, shared with other work, 4 threads per engine; code and notes are the median of 3 runs, past chats 1 run. Both engines were run as MCP servers. <a href="https://github.com/tonioriol/decode-plugins/tree/main/bench/semantic#real-data-speed-and-memory">Method and caveats</a>.</p>
-      <div class="ctas"><a class="btn" href="https://github.com/tonioriol/decode-plugins/tree/main/bench/semantic">Run the benchmark <span class="k">↗</span></a></div>
-      <p class="intro"><b>How it works.</b> The semantic-search plugin gives your agent a <b>project_search</b> tool over the repository.</p>
+      <p class="small">Speed and memory tests: 50 questions per collection on one shared Apple M4 Pro, four threads each. Both versions ran as search servers with the same model. Code and memory entries show the middle of three runs; chats were tested once. Rust build: just before v0.1.2. <a href="https://github.com/tonioriol/decode-plugins/tree/main/bench/semantic#real-data-speed-and-memory">Test details</a>.</p>
+      <div class="ctas"><a class="btn" href="https://github.com/tonioriol/decode-plugins/tree/main/bench/semantic">Repeat the tests <span class="k">↗</span></a></div>
+      <p class="intro"><b>What your assistant sees.</b> Instead of reading every file, it asks the search tool a question. Here’s a recorded search of this project’s own code.</p>
       <div class="split">
         <ol class="steps">
-          <li class="glass"><h3>Index</h3><p>Splits code along its syntax and embeds each chunk with a small model on your CPU. Edits are picked up on the next search.</p></li>
-          <li class="glass"><h3>Rank</h3><p>Fuses keyword and vector search, so exact names and plain questions both work.</p></li>
-          <li class="glass"><h3>Answer</h3><p>Returns file, line and snippet instead of whole files.</p></li>
+          <li class="glass"><h3>Read the files</h3><p>The first search builds an index: a guide to what’s in each file. Later searches update it when files change.</p></li>
+          <li class="glass"><h3>Find matches</h3><p>The tool looks for both the words in the question and code with a similar meaning. You don’t need the exact function name.</p></li>
+          <li class="glass"><h3>Show the lines</h3><p>The assistant gets the file name, line number and a short excerpt for each match, with the closest match first.</p></li>
         </ol>
         <div class="query glass" aria-label="Example search">
-          <div class="qbar"><span>project_search</span><span><i>real results</i></span></div>
+          <div class="qbar"><span>Example search</span><span><i>recorded results</i></span></div>
           <div class="qin"><span class="p">›</span><span><span id="qtext"></span><span class="caret"></span></span></div>
           <ol id="qres"></ol>
-          <div class="qfoot"><span id="qstat">on the decode-plugins repository</span><span id="qms"></span></div>
+          <div class="qfoot"><span id="qstat">From this project</span><span id="qms"></span></div>
         </div>
       </div>
     </section>
 
     <section id="memory">
-      <p class="label">02 / also on this engine</p>
-      <h2 class="smear" data-smear data-size="clamp(56px, 11vw, 150px)">Memory</h2>
-      <p class="intro">An optional second plugin on the same engine. The agent keeps one Markdown note per topic in your repo, committed with git, and finds it again by meaning next session; it can also search your past sessions with it.</p>
+      <p class="label">02 / optional add-on</p>
+      <h2 class="smear" data-smear data-size="clamp(28px, 9.4vw, 128px)">Memory entries</h2>
+      <p class="intro">A memory entry is a short record of what your assistant did and why. It’s saved in your project as a plain text file (Markdown) that you can read and edit. Next time you ask about that work, the optional Memory plugin can find the entry instead of making the assistant reread the whole chat. It can search saved chats too. Code search works without it.</p>
       <div class="notewrap">
-        <div class="query glass notecard" aria-label="Example note">
-        <div class="qbar"><span>memory/20261113-search-engine/context.md</span><span><i>one per topic</i></span></div>
-<pre><b>---</b>
-title: Rust search engine
-status: active
-<b>---</b>
-<b>## TASK</b>   goal, done when
-<b>## SPEC</b>   link to the approved design
-<b>## FILES</b>  the files that matter now
-<b>## PLAN</b>   where work resumes, traps
-<b>## LOG</b>
-<b>### 2026-11-24 16:35</b>  warm search 3.3× faster
-- why, how, evidence, commit</pre>
-        <div class="qfoot"><span>plain Markdown, committed with git</span><span></span></div>
+        <div class="query glass notecard" aria-label="Example memory entry">
+        <div class="qbar"><span>Example memory entry</span></div>
+<pre><b>What did the search rewrite save?</b>
+We tested the same 6,968 files with both versions. Between searches, Python Semble used 839 MB of memory. The Rust version used 105 MB.</pre>
+        <div class="qfoot"><span>Saved in the project · one entry per topic</span><span></span></div>
         </div>
       </div>
       <figure class="chart glass wide-chart">
         <h3>Answering questions about past work</h3>
-        <p class="sub">30 real questions, one fresh agent per question and source, graded blind. Median input tokens and answers fully right.</p>
-        <svg id="recallcost" role="img" aria-label="Tokens to answer a question about past work, by source"></svg>
+        <p class="sub">We asked 30 questions about past work. For each question, a new assistant used just one source. With memory entries it got 25 answers fully right; reading full chats, it got 17. The bars show how much text it read per question, measured in tokens (pieces of words). Shorter means less reading.</p>
+        <svg id="recallcost" role="img" aria-label="Text read and answers correct by source. Memory entries: 138 thousand tokens, 25 of 30 right. Full chats: 341 thousand tokens, 17 right."></svg>
       </figure>
-      <div class="ctas"><a class="btn" href="https://github.com/tonioriol/decode-plugins/tree/main/bench/memory">Run it on your own notes <span class="k">↗</span></a></div>
+      <div class="ctas"><a class="btn" href="https://github.com/tonioriol/decode-plugins/tree/main/bench/memory">How we tested memory entries <span class="k">↗</span></a></div>
     </section>
 
     <section id="install">
       <p class="label">03 / install</p>
       <h2 class="smear" data-smear data-size="clamp(56px, 11vw, 150px)">Install</h2>
+      <p class="intro">Choose the assistant you use. These commands add code search. The first search downloads the engine and its model; your files and searches stay on your computer.</p>
       <div class="grid">
-        <div class="card glass"><h3>Claude Code <i>plugin</i></h3><p>Code search. Add memory@decode-plugins for notes.</p>
+        <div class="card glass"><h3>Claude Code <i>plugin</i></h3><p>Enter these commands in Claude Code.</p>
           <div class="code"><pre><span class="c"># once</span>
 /plugin marketplace add tonioriol/decode-plugins
 /plugin install semantic-search@decode-plugins</pre><button class="btn sm copy">Copy</button></div></div>
-        <div class="card glass"><h3>Codex <i>plugin</i></h3><p>Code search. Add memory@decode-plugins for notes.</p>
+        <div class="card glass"><h3>Codex <i>plugin</i></h3><p>Run these commands in your terminal.</p>
           <div class="code"><pre>codex plugin marketplace add \
   tonioriol/decode-plugins
 codex plugin add semantic-search@decode-plugins</pre><button class="btn sm copy">Copy</button></div></div>
       </div>
-      <p class="req">OpenCode and Cursor: see the README. macOS or Linux (Windows through WSL); needs Bash, curl and Python 3, and Git, jq and ripgrep for the hooks.</p>
+      <p class="req"><a href="https://github.com/tonioriol/decode-plugins#opencode"><u>OpenCode setup</u></a> · <a href="https://github.com/tonioriol/decode-plugins#cursor"><u>Cursor setup</u></a> · <a href="https://github.com/tonioriol/decode-plugins#claude-code"><u>Add memory entries</u></a><br>Works on macOS and Linux, including Linux on Windows (WSL). The launcher needs Bash, curl and Python 3. No GPU or API key needed. The optional Memory plugin also uses Git, jq and ripgrep.</p>
     </section>
-    <footer><span>MIT · built on minishlab/semble</span><a href="https://github.com/tonioriol/decode-plugins">github.com/tonioriol/decode-plugins</a></footer>
+    <footer><span>MIT license · based on MinishLab’s Semble</span><a href="https://github.com/tonioriol/decode-plugins">github.com/tonioriol/decode-plugins</a></footer>
   </main>
 </div>
 
@@ -488,8 +480,8 @@ codex plugin add semantic-search@decode-plugins</pre><button class="btn sm copy"
     wg.activeTexture(wg.TEXTURE0); wg.bindTexture(wg.TEXTURE_2D, cellTex)
     wg.texImage2D(wg.TEXTURE_2D, 0, wg.RG8, cols, rows, 0, wg.RG, wg.UNSIGNED_BYTE, cells)
     wg.texParameteri(wg.TEXTURE_2D, wg.TEXTURE_MIN_FILTER, wg.NEAREST); wg.texParameteri(wg.TEXTURE_2D, wg.TEXTURE_MAG_FILTER, wg.NEAREST)
-    // below the hero the background steps back so it doesn't compete with the text
-    bgA = 1 - P.bgFade * depth(); cv.style.opacity = bgA.toFixed(3)
+
+
     wg.uniform3fv(U("rgb"), accRGB().split(",").map(x => x / 255))
     wg.clearColor(0, 0, 0, 0); wg.clear(wg.COLOR_BUFFER_BIT); wg.drawArrays(wg.TRIANGLES, 0, 3)
     negatives()
@@ -524,7 +516,7 @@ codex plugin add semantic-search@decode-plugins</pre><button class="btn sm copy"
   // Plain feelings, mostly 0..1, instead of physics knobs; drawSmears turns them into distances and springs.
   // Values: the owner's tuning of 2026-11-22.
   const DEF = { tail: .75, rest: .5, room: 1, linger: .5, bounce: .5, idle: .2, jitter: 1, echoes: 10, fade: 1, align: "left", header: .5,
-    glitchRate: 1, glitchMs: 100, burst: 5, flash: .1, plainFont: "serif", gPage: 0, gBlock: 1, gBlink: 1, gPlain: 1, gWord: 1, gShift: 1,
+    glitchRate: .3, glitchMs: 80, burst: 1, flash: .1, plainFont: "serif", gPage: 0, gBlock: 0, gBlink: 0, gPlain: 0, gWord: 0, gShift: 1,
     flowMode: "hops", flowSpeed: .5, flowEase: .7, flowJitter: .5, flowLen: .3, flowWidth: .35, flowFade: .8, flowDot: .4, flowFlash: .5,
     flowPause: .3, flowFork: .6, flowWire: .3, flowGap: .2, flowGlow: 0, flowBurst: .5, accent: "mono", bgFade: .8, calm: .7 }
   const tune = new URLSearchParams(location.search).has("tune")
@@ -681,8 +673,8 @@ codex plugin add semantic-search@decode-plugins</pre><button class="btn sm copy"
     gWord: ms => { const w = wrapChar(true); if (!w) return; w.spans.forEach(s => s.classList.add("gplain")); setTimeout(w.undo, ms * 1.5) },
     gShift: ms => {
       const ss = [...document.querySelectorAll(".smear .strip")].filter(inView); if (!ss.length) return
-      const n = Math.ceil(rnd(1, 4)), dx = rnd(.02, .08) * (Math.random() < .5 ? -1 : 1)
-      for (let k = 0; k < n; k++) { const sp = pick(ss).firstChild; sp.style.translate = `${dx}em`; setTimeout(() => sp.style.translate = "", ms) }
+      const dx = rnd(.005, .015) * (Math.random() < .5 ? -1 : 1)
+      const sp = pick(ss).firstChild; sp.style.translate = `${dx}em`; setTimeout(() => sp.style.translate = "", ms)
     },
   }
   function glitch() {
@@ -690,13 +682,15 @@ codex plugin add semantic-search@decode-plugins</pre><button class="btn sm copy"
       const c = P.calm * depth(), on = Object.keys(KINDS).filter(k => P[k] && !(c > .3 && (k === "gPage" || k === "gBlock")))
       if (Math.random() >= c) for (let k = 0; k < P.burst && on.length; k++) KINDS[pick(on)](P.glitchMs * rnd(.5, 1.5))
     }
-    setTimeout(glitch, P.glitchRate > 0 ? -Math.log(1 - Math.random()) * 10000 / P.glitchRate : 1000)
+    scheduleGlitch()
   }
-  if (!reduce) setTimeout(glitch, 1500)
+  function scheduleGlitch() { setTimeout(glitch, P.glitchRate > 0 ? rnd(.75, 1.25) * 10000 / P.glitchRate : 1000) }
+  if (!reduce) scheduleGlitch()
 
   // ---------- 2c. tuning panel (open the page with ?tune) ----------
   function applyAll(rebuild) {
     const r = document.documentElement.style
+    bgA = 1 - P.bgFade; cv.style.opacity = bgA.toFixed(3)
     r.setProperty("--hdr", P.header); r.setProperty("--plain", P.plainFont === "serif" ? '"Times New Roman", Times, serif' : P.plainFont)
     const acc = accRgb(P.accent); r.setProperty("--acc-rgb", acc); r.setProperty("--acc", `rgb(${acc})`)
     smears.forEach(s => rebuild ? build(s) : layout(s))
@@ -746,7 +740,7 @@ codex plugin add semantic-search@decode-plugins</pre><button class="btn sm copy"
       ["flowGlow", "Glow", "Blur around the signal; 0 is sharp", 0, 1, .01, ""],
       ["flowBurst", "Launch and impact", "The head pops out of a box with a small ring and lands with a ripple; 0 turns both off", 0, 1, .01, ""],
       ["Reading"],
-      ["bgFade", "Background fade", "How much the ASCII background fades once you scroll past the top; 1 = gone", 0, 1, .01, ""],
+      ["bgFade", "Background fade", "How much the background is dimmed everywhere; 1 = hidden", 0, 1, .01, ""],
       ["calm", "Calm further down", "Lower headings move less, glitches get rarer and the page and box flashes stop", 0, 1, .01, ""],
       ["Layout"],
       ["align", "Heading alignment", "", [["left", "Left"], ["center", "Center"]]],
@@ -794,18 +788,15 @@ codex plugin add semantic-search@decode-plugins</pre><button class="btn sm copy"
   // Recorded 2026-11-21 by running `decode-semantic search "<query>" --limit 3` in a checkout of
   // github.com/tonioriol/decode-plugins (commit 55ad616). Scores are the engine's own fused scores.
   const Q = [
-    { q: "how are the keyword and vector scores combined", r: [
-      ["code", "engine/decode-semantic-core/src/search.rs:1", "semantic and BM25 candidates fused by reciprocal rank", .0194],
-      ["code", "engine/decode-semantic-core/src/rerank.rs:1", "Query-dependent scoring of a small candidate pool", .0154],
-      ["code", "engine/decode-semantic-core/src/ranking.rs:334", "let keywords = query_keywords(\"Where are the dependencies…", .0149]] },
     { q: "which files are skipped when indexing", r: [
       ["code", "engine/decode-semantic/src/files.rs:1", "Which files of a folder the index holds.", .0236],
       ["code", "engine/decode-semantic/src/engine.rs:150", "let total: usize = listed.iter().map(|(_, files)| files.len())…", .0186],
       ["code", "engine/decode-semantic-core/src/sync.rs:1", "Keeping a source index in step with a file listing", .0172]] },
-    { q: "how does a note in the current project rank above other projects", r: [
-      ["code", "engine/decode-semantic/src/serve.rs:671", "The same note in two projects: the caller's ranks first", .0197],
-      ["doc", "plugins/memory/skills/memory/SKILL.md:31", "searches the current project's memory/ and, ranked lower, docs/", .016],
-      ["code", "plugins/memory/scripts/server.sh:7", "--folder memory --folder docs=0.5", .015]] },
+    { q: "how are the keyword and vector scores combined", r: [
+      ["code", "engine/decode-semantic-core/src/search.rs:1", "semantic and BM25 candidates fused by reciprocal rank", .0194],
+      ["code", "engine/decode-semantic-core/src/rerank.rs:1", "Query-dependent scoring of a small candidate pool", .0154],
+      ["code", "engine/decode-semantic-core/src/ranking.rs:334", "let keywords = query_keywords(\"Where are the dependencies…", .0149]] },
+
   ]
   const qt = document.getElementById("qtext"), qr = document.getElementById("qres"), qms = document.getElementById("qms")
   const sleep = ms => new Promise(r => setTimeout(r, ms))
@@ -817,7 +808,7 @@ codex plugin add semantic-search@decode-plugins</pre><button class="btn sm copy"
       qr.innerHTML = ""; qms.textContent = ""
       for (let i = 0; i <= d.q.length; i++) { qt.textContent = d.q.slice(0, i); await sleep(38 + Math.random() * 40) }
       await sleep(260)
-      top = d.r[0][3]; qr.innerHTML = d.r.map(row).join(""); qms.textContent = "vs top hit"
+      top = d.r[0][3]; qr.innerHTML = d.r.map(row).join(""); qms.textContent = "Best match = 1.00"
       const lis = [...qr.children]
       for (const li of lis) { await sleep(90); li.classList.add("in") }
       await sleep(3200)
@@ -861,12 +852,12 @@ const frame = (svg, w, h, m) => { svg.setAttribute("viewBox", `0 0 ${w} ${h}`); 
 const M = { l: 40, r: 16, t: 26, b: 36 }
 
 if (document.getElementById("real")) { // Python Semble 0.7.3 vs Decode Semantic on real data, bars = how many times better; ratios from unrounded medians
-  const corpora = ["Code", "Notes", "Past chats"]
+  const corpora = ["Code", "Entries", "Past chats"]
   const metrics = [
-    ["Idle memory after 150 searches", [["839 → 105 MB", 8.0], ["616 → 82 MB", 7.6], ["5,185 → 550 MB", 9.4]]],
-    ["Cold index and first answer", [["11.5 → 5.1 s", 2.3], ["6.1 → 2.6 s", 2.3], ["141.8 → 56.1 s", 2.5]]],
-    ["Warm search, median", [["4.70 → 1.43 ms", 3.3], ["2.24 → 0.67 ms", 3.3], ["10.44 → 2.61 ms", 4.0]]],
-    ["Peak memory", [["1,033 → 462 MB", 2.2], ["723 → 313 MB", 2.3], ["9,810 → 4,747 MB", 2.1]]],
+    ["Memory between searches", [["839 → 105 MB", 8.0], ["616 → 82 MB", 7.6], ["5,185 → 550 MB", 9.4]]],
+    ["First answer, starting empty", [["11.5 → 5.1 s", 2.3], ["6.1 → 2.6 s", 2.3], ["141.8 → 56.1 s", 2.5]]],
+    ["Repeat search, typical time", [["4.70 → 1.43 ms", 3.3], ["2.24 → 0.67 ms", 3.3], ["10.44 → 2.61 ms", 4.0]]],
+    ["Most memory used", [["1,033 → 462 MB", 2.2], ["723 → 313 MB", 2.3], ["9,810 → 4,747 MB", 2.1]]],
     ["Index on disk", [["153 → 84 MB", 1.8], ["75 → 46 MB", 1.6], ["1,467 → 971 MB", 1.5]]],
   ]
   const narrow = innerWidth < 600, W = narrow ? 330 : 700, L = 84, top = 26, unit = (W - L - (narrow ? 160 : 190)) / 10
@@ -907,11 +898,11 @@ const hbars = (svg, groups) => { // horizontal bars on a 0 to 1 scale; groups = 
 }
 if (document.getElementById("qcode")) { // Semble's 63-repo benchmark, NDCG@10
   hbars(document.getElementById("qcode"), [
-    { title: "42 tuning repositories", bars: [
+    { title: "42 projects used for tuning", bars: [
       { label: "Semble 0.7.3", v: 0.8515, c: "--semble", text: "0.8515" },
       { label: "Decode Semantic v0.1.5", v: 0.8633, c: "--acc", text: "0.8633", strong: true },
     ] },
-    { title: "21 held-out repositories", bars: [
+    { title: "21 projects not used for tuning", bars: [
       { label: "Semble 0.7.3", v: 0.8611, c: "--semble", text: "0.8611" },
       { label: "Decode Semantic v0.1.5", v: 0.8723, c: "--acc", text: "0.8723", strong: true },
     ] },
@@ -1108,7 +1099,7 @@ if (document.getElementById("tron")) { // memory loop: boxes joined by wires; si
 if (document.getElementById("recallcost")) { // tokens to answer a question about past work (memory benchmark, 2026-11-15, median per arm)
   const NS = "http://www.w3.org/2000/svg", svg = document.getElementById("recallcost")
   const mk = (tag, a, text) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (text != null) e.textContent = text; svg.appendChild(e); return e }
-  const rows = [["Memory notes", 138169, "25 of 30 right", true], ["Code and git history", 215468, "5 of 30 right"], ["Raw transcripts", 340970, "17 of 30 right"], ["Past-chat search", 422740, "7 of 30 right"]]
+  const rows = [["Memory entries", 138169, "25 of 30 right", true], ["Code and git history", 215468, "5 of 30 right"], ["Full chat transcripts", 340970, "17 of 30 right"], ["Searching saved chats", 422740, "7 of 30 right"]]
   const W = svg.clientWidth < 400 ? 330 : 560, top = 6, rowH = 58, max = 422740
   svg.setAttribute("viewBox", `0 0 ${W} ${top + rows.length * rowH}`)
   rows.forEach(([name, v, acc, us], i) => {
