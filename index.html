@@ -272,11 +272,11 @@
         <figure class="chart glass wide">
           <h3>Do the right files come up first?</h3>
           <p class="sub">Semble’s test asks 1,251 questions about 63 projects in 19 languages. The score rewards putting relevant results near the top of the first ten (NDCG@10; 1 is best). We adjusted the search using 42 projects, then tested it on 21 it hadn’t been tuned on.</p>
-          <svg id="qcode" style="max-width:620px" role="img" aria-label="NDCG@10 on Semble's benchmark: on 42 projects used for tuning Semble 0.7.3 scores 0.8515 and Decode Semantic v0.1.7 scores 0.8633; on 21 projects not used for tuning Semble scores 0.8611 and Decode Semantic scores 0.8723"></svg>
-          <div class="legend"><span><i style="background:var(--acc)"></i>Rust v0.1.7, including project documentation</span><span><i style="background:var(--semble)"></i>Semble 0.7.3</span></div>
+          <svg id="qcode" style="max-width:620px" role="img" aria-label="NDCG@10 on Semble's benchmark: on 42 projects used for tuning Python Semble 0.9.0 scores 0.8496 and Decode Semantic v0.1.8 scores 0.8656; on 21 projects not used for tuning Semble scores 0.8677 and Decode Semantic scores 0.8741"></svg>
+          <div class="legend"><span><i style="background:var(--acc)"></i>Rust v0.1.8, including project documentation</span><span><i style="background:var(--semble)"></i>Semble 0.9.0, its default models</span></div>
         </figure>
       </div>
-      <p class="small">Speed and memory tests: 50 questions per collection on one shared Apple M4 Pro, four threads each. Both versions ran as search servers with the same model. Code and memory entries show the middle of three runs; chats were tested once. Speed tested on v0.1.6 in December 2026; v0.1.7 only renames things and ranks identically. Memory between searches varies most from run to run (Rust 151–242 MB on code). <a href="https://github.com/tonioriol/decode-plugins/tree/main/bench/semantic#real-data-speed-and-memory">Test details</a>.</p>
+      <p class="small">Speed and memory tests: 50 questions per collection on one shared Apple M4 Pro, four threads each. Both versions ran as search servers with the same model. Code and memory entries show the middle of three runs; chats were tested once. Speed tested on v0.1.6 against Semble 0.7.3 in December 2026; later versions change only names and ranking. Ranking: v0.1.8 against Semble 0.9.0 with its default models, on Semble 0.9.0’s copy of the test, December 2026. Memory between searches varies most from run to run (Rust 151–242 MB on code). <a href="https://github.com/tonioriol/decode-plugins/tree/main/bench/semantic#real-data-speed-and-memory">Test details</a>.</p>
       <div class="ctas"><a class="btn" href="https://github.com/tonioriol/decode-plugins/tree/main/bench/semantic">Repeat the tests <span class="k">↗</span></a></div>
       <p class="intro"><b>What your assistant sees.</b> Instead of reading every file, it asks the search tool a question. Here’s a recorded search of this project’s own code.</p>
       <div class="split">
@@ -899,12 +899,12 @@ const hbars = (svg, groups) => { // horizontal bars on a 0 to 1 scale; groups = 
 if (document.getElementById("qcode")) { // Semble's 63-repo benchmark, NDCG@10
   hbars(document.getElementById("qcode"), [
     { title: "42 projects used for tuning", bars: [
-      { label: "Semble 0.7.3", v: 0.8515, c: "--semble", text: "0.8515" },
-      { label: "Decode Semantic v0.1.7", v: 0.8633, c: "--acc", text: "0.8633", strong: true },
+      { label: "Semble 0.9.0", v: 0.8496, c: "--semble", text: "0.8496" },
+      { label: "Decode Semantic v0.1.8", v: 0.8656, c: "--acc", text: "0.8656", strong: true },
     ] },
     { title: "21 projects not used for tuning", bars: [
-      { label: "Semble 0.7.3", v: 0.8611, c: "--semble", text: "0.8611" },
-      { label: "Decode Semantic v0.1.7", v: 0.8723, c: "--acc", text: "0.8723", strong: true },
+      { label: "Semble 0.9.0", v: 0.8677, c: "--semble", text: "0.8677" },
+      { label: "Decode Semantic v0.1.8", v: 0.8741, c: "--acc", text: "0.8741", strong: true },
     ] },
   ])
 }
